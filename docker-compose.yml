@@ -1,0 +1,11 @@
+services:
+  cattle-dashboard:
+    build: .
+    container_name: cattle-dashboard
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./prisma:/app/prisma
