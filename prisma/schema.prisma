@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+}
+
+model Device {
+  id         String          @id @default(cuid())
+  deviceId   String          @unique
+  name       String
+  apiKey     String
+  location   String          @default("Main Barn")
+  lastSeenAt DateTime?
+  status     String          @default("offline")
+  createdAt  DateTime        @default(now())
+  readings   SensorReading[]
+  alerts     Alert[]
+}
+
+model SensorReading {
+  id          String   @id @default(cuid())
+  deviceId    String
+  temperature Float
+  humidity    Float
+  ammonia     Float
+  recordedAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  device      Device   @relation(fields: [deviceId], references: [deviceId])
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  deviceId  String
+  type      String
+  severity  String
+  message   String
+  createdAt DateTime @default(now())
+  device    Device   @relation(fields: [deviceId], references: [deviceId])
+}
+
+model ThresholdSetting {
+  id             String   @id @default(cuid())
+  minTemperature Float    @default(20)
+  maxTemperature Float    @default(30)
+  minHumidity    Float    @default(40)
+  maxHumidity    Float    @default(70)
+  maxAmmonia     Float    @default(25)
+  updatedAt      DateTime @updatedAt
+}
